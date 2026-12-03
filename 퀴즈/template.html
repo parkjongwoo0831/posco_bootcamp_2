@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터분석 40문제</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;700;800&family=Noto+Sans+KR:wght@400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 시험지 채점하는 조교 — 짧고 분명하게, 맞고 틀림은 색으로 바로
+   IDEA: 빨간 펜으로 채점하는 OMR 답안지 — 40칸 마킹표가 진행 상황 그 자체
+   PICTURE: 오른쪽 40칸 답안 마킹표(단원 8줄 x 5칸), 풀수록 청록·자주로 칠해짐
+   COLOUR and TYPE: 연분홍 바탕, 먹색 글, 정답 청록 #0d7680, 오답 자주 #990f3d / Libre Franklin + Noto Sans KR
+   LAYOUT: 위 제목줄, 문제 카드 + 마킹표 두 칸, 600px 아래는 마킹표가 위로 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fff6f3,#2a201c);--ink:light-dark(#1a1817,#f3e9e4);
+--mute:light-dark(#6b5d58,#b5a59f);--line:light-dark(#e9c4b9,#4a3a33);
+--ok:light-dark(#0d7680,#3fb3bc);--okbg:light-dark(#d6ecec,#123a3d);
+--no:light-dark(#990f3d,#ff6b93);--nobg:light-dark(#f6d3dc,#45162a);
+--code:light-dark(#241f1d,#120d0b);--codeink:#f3e9e4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Franklin","Noto Sans KR",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:800}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.sub{color:var(--mute);margin:6px 0 0}
+.live{font:700 15px "Libre Franklin",sans-serif;display:flex;gap:16px;flex-wrap:wrap}
+.live b{font-size:24px}.live .o{color:var(--ok)}.live .x{color:var(--no)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,32px)}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:14px;font-weight:500}
+.q{font-size:clamp(18px,2vw,21px);font-weight:700;margin:12px 0 16px;line-height:1.5}
+pre{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:10px;overflow-x:auto;font:14px/1.55 "JetBrains Mono",Consolas,monospace;margin:0 0 16px}
+.ch{display:grid;gap:10px}
+.ch button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;padding:12px 14px;min-height:48px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;background:transparent;line-height:1.5}
+.ch button:hover:not([disabled]){border-color:var(--ink)}
+.ch button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.ch .n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;font:700 14px "Libre Franklin",sans-serif}
+.ch .t code,.why code,.exp code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.92em;background:light-dark(#f3ddd6,#3a2c26);padding:1px 5px;border-radius:4px}
+.ch .w{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.ch button.ok{border-color:var(--ok);background:var(--okbg)}.ch button.ok .n{background:var(--ok);color:#fff;border-color:var(--ok)}
+.ch button.no{border-color:var(--no);background:var(--nobg)}.ch button.no .n{background:var(--no);color:#fff;border-color:var(--no)}
+.ch button[disabled]{cursor:default}
+.res{margin-top:16px;padding:14px 16px;border-radius:10px;border-left:5px solid}
+.res.ok{border-color:var(--ok);background:var(--okbg)}.res.no{border-color:var(--no);background:var(--nobg)}
+.res strong{font-family:"Libre Franklin","Noto Sans KR",sans-serif;font-size:18px}
+.exp{margin:6px 0 0}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.btn{font:700 15px "Noto Sans KR",sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,.flag:focus-visible,.cell:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.btn[disabled]{opacity:.35;cursor:default}
+.flag{margin-left:auto;font:500 14px "Noto Sans KR",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1.5px dashed var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.flag[aria-pressed=true]{border-style:solid;border-color:#c98a00;color:#c98a00}
+.sheet .sh{font-size:16px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:104px repeat(5,minmax(0,1fr));gap:6px;align-items:center;margin-bottom:6px}
+.row span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell{height:34px;border-radius:7px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font:700 12px "Libre Franklin",sans-serif;color:var(--mute);position:relative}
+.cell.ok{background:var(--ok);border-color:var(--ok);color:#fff}.cell.no{background:var(--no);border-color:var(--no);color:#fff}
+.cell.cur{outline:2.5px solid var(--ink);outline-offset:1px}
+.cell.fl::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#e0a100}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:12px 0 14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.sheet .btn{width:100%}
+.hint{font-size:13px;color:var(--mute);margin-top:10px}
+/* 결과 화면 */
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.big{font:800 clamp(64px,12vw,128px)/1 "Libre Franklin",sans-serif;letter-spacing:-.02em}
+.big small{font-size:.32em;font-weight:700;color:var(--mute)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:210px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:14px;border-radius:7px;background:var(--nobg);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--ok)}
+.bar b{text-align:right;font-family:"Libre Franklin",sans-serif}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 16px}
+.tabs .btn[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.note{margin-bottom:16px}
+.note .q{font-size:17px;margin:8px 0 12px}
+.ans{display:grid;gap:6px;margin-bottom:10px}
+.ans div{padding:8px 12px;border-radius:8px;font-size:15px}
+.ans .mine{background:var(--nobg);color:var(--no)}.ans .right{background:var(--okbg);color:var(--ok)}
+.ans div b{color:var(--ink);font-weight:500}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.why{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
+.empty{color:var(--mute);padding:24px 0}
+.hide{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:72px repeat(5,minmax(0,1fr))}.score{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:96px minmax(0,1fr) 40px}.flag{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.bar .tr i{transition:width .6s ease}.res{animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>데이터분석 단원 평가 40문제</h1>
+    <p class="sub">01 데이터분석 ~ 08 종합실습 · 단원당 5문제 · 고르면 바로 채점, 끝에 제출하면 점수와 오답노트</p>
+  </div>
+  <div class="live" aria-live="polite"><span>푼 문제 <b id="lvDone">0</b>/40</span><span class="o">맞음 <b id="lvOk">0</b></span><span class="x">틀림 <b id="lvNo">0</b></span></div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <section id="quiz" class="grid">
+    <article class="card" id="qcard"></article>
+    <aside class="card sheet">
+      <h2 class="sh">답안 마킹표</h2>
+      <div id="sheet"></div>
+      <div class="legend"><span><i style="background:var(--ok)"></i>맞음</span><span><i style="background:var(--no)"></i>틀림</span><span><i style="background:#e0a100;border-radius:50%"></i>헷갈림 표시</span></div>
+      <button class="btn pri" id="submit">제출하고 점수 보기</button>
+      <p class="hint">키보드: 1~4 선택 · ← → 이동 · F 헷갈림 표시</p>
+    </aside>
+  </section>
+
+  <section id="result" class="hide">
+    <div class="card">
+      <div class="score">
+        <div class="big" id="bigScore">0<small>점</small></div>
+        <div>
+          <h2 id="verdict"></h2>
+          <p class="sub" id="scoreLine"></p>
+          <div class="bars" id="bars" style="margin-top:16px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="btn" role="tab" data-tab="wrong" aria-selected="true">오답노트</button>
+      <button class="btn" role="tab" data-tab="flag" aria-selected="false">헷갈렸던 문제</button>
+      <button class="btn" role="tab" data-tab="all" aria-selected="false">전체 문제 해설</button>
+    </div>
+    <div id="notes"></div>
+    <div class="nav">
+      <button class="btn pri" id="retryWrong">틀린 문제만 다시 풀기</button>
+      <button class="btn" id="copyNote">오답노트 복사</button>
+      <button class="btn" id="restart">처음부터 다시</button>
+      <span id="copyMsg" class="hint" aria-live="polite"></span>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const Q = /*QUESTIONS*/[];
+const KEY = "posco-quiz-v1";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// 문제 속 `코드` 를 code 태그로
+const fmt = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const units = [...new Map(Q.map(q => [q.unit, q.unitTitle])).entries()].sort((a, b) => a[0] - b[0]);
+
+// 보기 순서는 한 번 섞어서 저장 (why 도 같이 따라감)
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const fresh = ids => ({ ids, order: Object.fromEntries(ids.map(i => [i, shuffle([0, 1, 2, 3])])), pick: {}, flag: {}, cur: 0, done: false });
+
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+if (!S || !Array.isArray(S.ids) || S.ids.some(i => !Q[i])) S = fresh(Q.map((_, i) => i));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const isOk = i => S.pick[i] !== undefined && S.pick[i] === Q[i].answer;
+
+function renderLive() {
+  const p = S.ids.filter(i => S.pick[i] !== undefined);
+  $("lvDone").textContent = p.length; $("lvOk").textContent = p.filter(isOk).length; $("lvNo").textContent = p.length - p.filter(isOk).length;
+  document.querySelector(".live span").lastChild.textContent = "/" + S.ids.length;
+}
+
+function renderSheet() {
+  const rows = units.filter(([u]) => S.ids.some(i => Q[i].unit === u)).map(([u, t]) => {
+    const cells = S.ids.map((qi, pos) => ({ qi, pos })).filter(o => Q[o.qi].unit === u).map(({ qi, pos }) => {
+      const st = S.pick[qi] === undefined ? "" : isOk(qi) ? "ok" : "no";
+      return `<button class="cell ${st} ${pos === S.cur ? "cur" : ""} ${S.flag[qi] ? "fl" : ""}" data-pos="${pos}" aria-label="${pos + 1}번 ${st === "ok" ? "맞음" : st === "no" ? "틀림" : "안 풂"}">${pos + 1}</button>`;
+    }).join("");
+    return `<div class="row"><span title="${esc(t)}">${esc(t)}</span>${cells}</div>`;
+  }).join("");
+  $("sheet").innerHTML = rows;
+}
+
+function renderQ() {
+  const qi = S.ids[S.cur], q = Q[qi], picked = S.pick[qi], order = S.order[qi];
+  const answered = picked !== undefined;
+  const ch = order.map((oi, k) => {
+    let cls = "";
+    if (answered) { if (oi === q.answer) cls = "ok"; else if (oi === picked) cls = "no"; }
+    const w = answered && (oi === q.answer || oi === picked) ? `<span class="w">${fmt(q.why[oi])}</span>` : "";
+    return `<button class="${cls}" data-oi="${oi}" ${answered ? "disabled" : ""}><span class="n">${k + 1}</span><span class="t">${fmt(q.choices[oi])}${w}</span></button>`;
+  }).join("");
+  const res = answered ? `<div class="res ${isOk(qi) ? "ok" : "no"}"><strong>${isOk(qi) ? "정답입니다" : `틀렸습니다 · 정답은 ${order.indexOf(q.answer) + 1}번`}</strong><p class="exp">${fmt(q.explain)}</p></div>` : "";
+  $("qcard").innerHTML = `
+    <div class="meta"><span>${esc(q.unitTitle)}</span><span>${S.cur + 1} / ${S.ids.length}</span></div>
+    <p class="q">${fmt(q.q)}</p>
+    ${q.code ? `<pre><code>${esc(q.code)}</code></pre>` : ""}
+    <div class="ch" role="group" aria-label="보기">${ch}</div>
+    ${res}
+    <div class="nav">
+      <button class="btn" id="prev" ${S.cur === 0 ? "disabled" : ""}>← 이전</button>
+      <button class="btn pri" id="next">${S.cur === S.ids.length - 1 ? "제출하기" : "다음 →"}</button>
+      <button class="flag" id="flag" aria-pressed="${!!S.flag[qi]}">${S.flag[qi] ? "헷갈림 표시됨" : "헷갈림 표시"}</button>
+    </div>`;
+}
+
+const render = () => { renderLive(); renderSheet(); renderQ(); save(); };
+const go = pos => { S.cur = Math.max(0, Math.min(S.ids.length - 1, pos)); render(); };
+const choose = oi => { const qi = S.ids[S.cur]; if (S.pick[qi] !== undefined) return; S.pick[qi] = oi; render(); };
+const toggleFlag = () => { const qi = S.ids[S.cur]; S.flag[qi] = !S.flag[qi]; render(); };
+
+function submit() {
+  const left = S.ids.filter(i => S.pick[i] === undefined).length;
+  if (left && !submit.armed) {
+    submit.armed = true; $("submit").textContent = `안 푼 ${left}문제는 오답 처리됩니다. 한 번 더 누르면 제출`;
+    return;
+  }
+  submit.armed = false; S.done = true; save(); showResult();
+}
+
+let tab = "wrong";
+function noteHTML(qi, n) {
+  const q = Q[qi], p = S.pick[qi], o = S.order[qi];
+  const mine = p === undefined ? `<div class="mine">내 답: 안 풂</div>` : isOk(qi) ? "" : `<div class="mine">내 답 ${o.indexOf(p) + 1}번: <b>${fmt(q.choices[p])}</b><br><small>${fmt(q.why[p])}</small></div>`;
+  return `<article class="card note">
+    <div class="meta"><span>${n}. ${esc(q.unitTitle)}</span><span>${isOk(qi) ? "맞음" : "틀림"}${S.flag[qi] ? " · 헷갈림" : ""}</span></div>
+    <p class="q">${fmt(q.q)}</p>${q.code ? `<pre><code>${esc(q.code)}</code></pre>` : ""}
+    <div class="ans">${mine}<div class="right">정답 ${o.indexOf(q.answer) + 1}번: <b>${fmt(q.choices[q.answer])}</b></div></div>
+    <p class="exp">${fmt(q.explain)}</p>
+    <details><summary>보기별 해설 보기</summary><ol class="why">${o.map(oi => `<li>${fmt(q.choices[oi])} — ${fmt(q.why[oi])}</li>`).join("")}</ol></details>
+  </article>`;
+}
+
+function showResult() {
+  $("quiz").classList.add("hide"); $("result").classList.remove("hide");
+  const n = S.ids.length, ok = S.ids.filter(isOk).length, score = Math.round(ok / n * 1000) / 10;
+  $("bigScore").innerHTML = `${score}<small>점</small>`;
+  $("verdict").textContent = score >= 90 ? "거의 다 잡았습니다" : score >= 70 ? "핵심은 잡았고, 빈 곳이 보입니다" : score >= 50 ? "절반 넘었습니다. 오답노트부터 보세요" : "단원 파일을 한 번 더 읽고 다시 풀어 보세요";
+  $("scoreLine").textContent = `${n}문제 중 ${ok}개 맞음 · 틀림 ${n - ok}개 · 헷갈림 표시 ${S.ids.filter(i => S.flag[i]).length}개`;
+  $("bars").innerHTML = units.filter(([u]) => S.ids.some(i => Q[i].unit === u)).map(([u, t]) => {
+    const my = S.ids.filter(i => Q[i].unit === u), c = my.filter(isOk).length;
+    return `<div class="bar"><span>${esc(t)}</span><div class="tr"><i style="width:0" data-w="${c / my.length * 100}%"></i></div><b>${c}/${my.length}</b></div>`;
+  }).join("");
+  requestAnimationFrame(() => document.querySelectorAll(".bar i").forEach(i => i.style.width = i.dataset.w));
+  $("retryWrong").disabled = S.ids.every(isOk);
+  renderNotes(); window.scrollTo(0, 0);
+}
+
+function renderNotes() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  const list = S.ids.map((qi, k) => [qi, k + 1]).filter(([qi]) => tab === "all" || (tab === "wrong" ? !isOk(qi) : S.flag[qi]));
+  const emptyMsg = tab === "wrong" ? "틀린 문제가 없습니다. 만점입니다." : "헷갈림 표시한 문제가 없습니다.";
+  $("notes").innerHTML = list.length ? list.map(([qi, n]) => noteHTML(qi, n)).join("") : `<p class="empty">${emptyMsg}</p>`;
+}
+
+function copyNote() {
+  const wrong = S.ids.filter(i => !isOk(i));
+  const txt = wrong.map((qi, k) => {
+    const q = Q[qi], p = S.pick[qi];
+    return `${k + 1}. [${q.unitTitle}] ${q.q}${q.code ? "\n" + q.code : ""}\n  내 답: ${p === undefined ? "안 풂" : q.choices[p]}\n  정답: ${q.choices[q.answer]}\n  해설: ${q.explain}`;
+  }).join("\n\n") || "틀린 문제 없음";
+  navigator.clipboard.writeText(txt).then(() => $("copyMsg").textContent = "복사했습니다", () => $("copyMsg").textContent = "복사가 막혀 있습니다. 화면을 직접 드래그해 주세요");
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.oi !== undefined) choose(+b.dataset.oi);
+  else if (b.dataset.pos !== undefined) go(+b.dataset.pos);
+  else if (b.dataset.tab) { tab = b.dataset.tab; renderNotes(); }
+  else if (b.id === "prev") go(S.cur - 1);
+  else if (b.id === "next") S.cur === S.ids.length - 1 ? submit() : go(S.cur + 1);
+  else if (b.id === "flag") toggleFlag();
+  else if (b.id === "submit") submit();
+  else if (b.id === "copyNote") copyNote();
+  else if (b.id === "retryWrong" || b.id === "restart") {
+    S = fresh(b.id === "restart" ? Q.map((_, i) => i) : S.ids.filter(i => !isOk(i)));
+    tab = "wrong"; $("result").classList.add("hide"); $("quiz").classList.remove("hide"); $("submit").textContent = "제출하고 점수 보기"; render();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (S.done || e.target.closest("input,textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key >= "1" && e.key <= "4") choose(S.order[S.ids[S.cur]][+e.key - 1]);
+  else if (e.key === "ArrowRight") go(S.cur + 1);
+  else if (e.key === "ArrowLeft") go(S.cur - 1);
+  else if (e.key === "f" || e.key === "F") toggleFlag();
+});
+
+if (S.done) { render(); showResult(); } else render();
+}
+</script>
+</body>
+</html>
